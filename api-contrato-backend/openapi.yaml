@@ -1,0 +1,676 @@
+openapi: 3.1.0
+info:
+  title: API del mercado estudiantil universitario
+  version: 1.0.0
+  description: |
+    Contrato de la API REST local de demostración para una app web (español, mobile-first)
+    donde los estudiantes publican y consultan lo que venden en la universidad.
+
+    Roles: comprador, vendedor y administrador/docente moderador. Los compradores pueden
+    registrarse, consultar el catálogo y reportar ofertas; los vendedores gestionan sus
+    propias publicaciones; el administrador resuelve reportes y puede ocultar o restaurar
+    publicaciones. Están fuera de alcance los pagos, los envíos, el chat interno y la app nativa.
+
+    **Equivalencia conceptual con la arquitectura prevista (Supabase como BaaS/API):**
+
+    | Concepto de esta API | Supabase |
+    | --- | --- |
+    | `POST /auth/register`, `POST /auth/login`, token bearer | Supabase Auth (signUp/signIn con correo institucional y JWT) |
+    | Tablas `users`, `products`, `categories`, `reports` | Tablas PostgreSQL con el mismo dominio |
+    | `photos: string[]` | Supabase Storage (bucket de fotos de publicaciones) |
+    | Regla «solo el dueño edita/borra» y «solo admin modera» | Row Level Security (RLS) por `auth.uid()` y rol |
+    | `GET /catalog` con búsqueda, categoría y orden | Consultas PostgREST con `select`, filtros y `order` |
+    | `token.simple.<id>.demo` | JWT firmado de Supabase (aquí se simplifica a efectos de demo) |
+
+    Esta implementación NO usa credenciales de Supabase, NO llama a servicios externos y
+    mantiene los datos solo en memoria. Los tokens `token.simple.*` son predecibles y
+    sirven únicamente para probar el contrato en local; no son seguros para producción.
+
+    Dominios de correo aceptados: cualquier dirección cuyo dominio termine en `.edu` o
+    `.ac`, con o sin sufijo de país (por ejemplo `universidad.edu`, `uni.edu.mx`,
+    `uni.ac.uk`). Se rechazan dominios públicos como `gmail.com` o `hotmail.com`.
+  contact:
+    name: Equipo del proyecto
+servers:
+  - url: http://127.0.0.1:4010
+    description: Servidor local de demostración
+tags:
+  - name: Autenticación
+  - name: Catálogo
+  - name: Vendedor
+  - name: Reportes y moderación
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registrar una cuenta con correo institucional
+      description: Crea un usuario vendedor y devuelve su token de demostración.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Cuenta creada; devuelve el usuario público y el token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Correo no institucional o datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ya existe una cuenta con ese correo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Credenciales válidas; devuelve el token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Credenciales inválidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /categories:
+    get:
+      tags: [Catálogo]
+      summary: Listar categorías disponibles
+      security: []
+      responses:
+        '200':
+          description: Lista de categorías (comida, útiles, ropa, tutorías).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+                  total:
+                    type: integer
+  /catalog:
+    get:
+      tags: [Catálogo]
+      summary: Buscar y filtrar el catálogo público
+      description: >
+        Devuelve publicaciones en estado `available` o `sold_out`; excluye `hidden` y
+        `deleted`. La lista vacía es una respuesta válida cuando no hay coincidencias.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/CategoryParam'
+        - $ref: '#/components/parameters/SortParam'
+      responses:
+        '200':
+          description: Lista de resultados; puede estar vacía.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '400':
+          description: Parámetro `sort` inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Catálogo]
+      summary: Ver el detalle de una publicación
+      description: Incluye el WhatsApp del vendedor para contactarlo.
+      security: []
+      responses:
+        '200':
+          description: Publicación encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: No existe, está oculta o está eliminada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products:
+    post:
+      tags: [Vendedor]
+      summary: Publicar un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Publicación creada en estado `available`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Datos inválidos, incluido un arreglo `photos` con más de 3 elementos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    patch:
+      tags: [Vendedor]
+      summary: Marcar una publicación como agotada o disponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductStatusInput'
+      responses:
+        '200':
+          description: Estado actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Estado no permitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es dueño de la publicación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Publicación inexistente o eliminada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/products:
+    get:
+      tags: [Vendedor]
+      summary: Listar mis publicaciones
+      description: Incluye todos los estados propios, incluso `hidden` y `sold_out`.
+      responses:
+        '200':
+          description: Publicaciones del usuario autenticado; puede estar vacía.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /reports:
+    post:
+      tags: [Reportes y moderación]
+      summary: Reportar una publicación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+      responses:
+        '201':
+          description: Reporte creado en estado `pending`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Producto inexistente, motivo inválido o datos incorrectos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/reports:
+    get:
+      tags: [Reportes y moderación]
+      summary: Listar reportes para moderación
+      responses:
+        '200':
+          description: Todos los reportes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Report'
+                  total:
+                    type: integer
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no tiene rol administrador/docente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/reports/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    patch:
+      tags: [Reportes y moderación]
+      summary: Resolver o descartar un reporte
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportResolutionInput'
+      responses:
+        '200':
+          description: Reporte actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Resolución inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no tiene rol administrador/docente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Reporte inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/products/{id}/moderation:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    patch:
+      tags: [Reportes y moderación]
+      summary: Ocultar o restaurar una publicación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationInput'
+      responses:
+        '200':
+          description: Estado de moderación actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Estado de moderación inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta un token bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no tiene rol administrador/docente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Publicación inexistente o eliminada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token.simple
+      description: >
+        Token de demostración con formato `token.simple.<id>.demo`, emitido por
+        `/auth/register` y `/auth/login`. En Supabase se sustituye por un JWT.
+  parameters:
+    SearchParam:
+      name: search
+      in: query
+      required: false
+      description: Texto libre que se compara con el título y la descripción.
+      schema:
+        type: string
+      example: pizza
+    CategoryParam:
+      name: category
+      in: query
+      required: false
+      description: Identificador de categoría (`comida`, `utiles`, `ropa` o `tutorias`).
+      schema:
+        type: string
+      example: comida
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      description: Orden de resultados; `recent` por fecha descendente o `price` por precio ascendente.
+      schema:
+        type: string
+        enum: [recent, price]
+        default: recent
+      example: recent
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: Identificador del recurso.
+      schema:
+        type: string
+      example: p1
+  schemas:
+    User:
+      type: object
+      description: Datos públicos de una cuenta; la contraseña nunca se devuelve.
+      required: [id, email, displayName, whatsapp, role]
+      properties:
+        id:
+          type: string
+          example: u1
+        email:
+          type: string
+          format: email
+          example: ana@universidad.edu
+        displayName:
+          type: string
+          description: Nombre visible del estudiante.
+          example: Ana Pérez
+        whatsapp:
+          type: string
+          description: Número de contacto para la acción «contactar por WhatsApp».
+          example: '+52 555 100 1001'
+        role:
+          type: string
+          enum: [buyer, seller, admin]
+          example: seller
+    Product:
+      type: object
+      required:
+        [id, title, description, price, categoryId, photos, status, sellerId, createdAt]
+      properties:
+        id:
+          type: string
+          example: p1
+        title:
+          type: string
+          example: Pizza casera por porción
+        description:
+          type: string
+          example: Pizza recién horneada, entrega en el campus.
+        price:
+          type: number
+          minimum: 0
+          example: 45
+        categoryId:
+          type: string
+          example: comida
+        categoryName:
+          type: string
+          example: Comida
+        photos:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+          description: Hasta 3 fotos; en Supabase serían URLs del bucket de Storage.
+        status:
+          type: string
+          enum: [available, sold_out, hidden, deleted]
+          example: available
+        sellerId:
+          type: string
+          example: u1
+        sellerDisplayName:
+          type: string
+          example: Ana Pérez
+        sellerWhatsapp:
+          type: string
+          example: '+52 555 100 1001'
+        createdAt:
+          type: string
+          format: date-time
+    Category:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          example: utiles
+        name:
+          type: string
+          example: Útiles
+        description:
+          type: string
+          example: Cuadernos, libros y materiales
+    Report:
+      type: object
+      required: [id, productId, reporterId, reason, status, createdAt]
+      properties:
+        id:
+          type: string
+          example: r1
+        productId:
+          type: string
+          example: p3
+        reporterId:
+          type: string
+          example: u2
+        reason:
+          type: string
+          enum: [spam, inappropriate, other]
+        details:
+          type: string
+          example: La foto no corresponde al producto.
+        status:
+          type: string
+          enum: [pending, resolved, dismissed]
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Código estable del error.
+          enum: [VALIDATION_ERROR, EMAIL_ALREADY_EXISTS, INVALID_CREDENTIALS, UNAUTHORIZED, FORBIDDEN, NOT_FOUND]
+        message:
+          type: string
+          description: Explicación legible en español.
+        details:
+          type: array
+          items:
+            type: string
+          description: Lista opcional de problemas de validación.
+    ProductList:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        total:
+          type: integer
+          example: 5
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName, whatsapp]
+      properties:
+        email:
+          type: string
+          format: email
+          description: Debe ser institucional (`*.edu`, `*.edu.xx`, `*.ac.xx`).
+          example: nuevo@universidad.edu
+        password:
+          type: string
+          minLength: 6
+          example: demo1234
+        displayName:
+          type: string
+          example: Nuevo Estudiante
+        whatsapp:
+          type: string
+          example: '+52 555 100 1004'
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: ana@universidad.edu
+        password:
+          type: string
+          example: demo1234
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          example: token.simple.u1.demo
+    ProductInput:
+      type: object
+      required: [title, description, price, categoryId, photos]
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 1000
+        price:
+          type: number
+          minimum: 0
+        categoryId:
+          type: string
+          enum: [comida, utiles, ropa, tutorias]
+        photos:
+          type: array
+          maxItems: 3
+          description: Máximo 3 fotos; más de 3 produce 400.
+          items:
+            type: string
+    ProductStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [available, sold_out]
+    ReportInput:
+      type: object
+      required: [productId, reason]
+      properties:
+        productId:
+          type: string
+          example: p3
+        reason:
+          type: string
+          enum: [spam, inappropriate, other]
+        details:
+          type: string
+          example: La foto no corresponde al producto.
+    ReportResolutionInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [resolved, dismissed]
+    ModerationInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [hidden, available]

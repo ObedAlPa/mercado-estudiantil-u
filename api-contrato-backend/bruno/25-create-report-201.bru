@@ -1,0 +1,22 @@
+meta {
+  name: 25 Crear reporte - 201
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/reports
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{otherStudentToken}}
+}
+
+body:json {
+  {
+    "productId": "p4",
+    "reason": "spam",
+    "details": "Parece una promocion repetida."
+  }
+}

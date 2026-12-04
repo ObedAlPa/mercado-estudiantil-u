@@ -1,0 +1,21 @@
+meta {
+  name: 26 Reporte invalido - 400
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/reports
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}
+
+body:json {
+  {
+    "productId": "p999",
+    "reason": "motivo-inexistente"
+  }
+}

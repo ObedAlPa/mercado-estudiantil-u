@@ -1,0 +1,24 @@
+meta {
+  name: 16 Editar propia publicacion - 200
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{baseUrl}}/products/p1
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}
+
+body:json {
+  {
+    "title": "Pizza casera por porcion (actualizada)",
+    "description": "Pizza recien horneada, entrega en el campus.",
+    "price": 50,
+    "categoryId": "comida",
+    "photos": ["https://example.invalid/photos/pizza-1.jpg"]
+  }
+}

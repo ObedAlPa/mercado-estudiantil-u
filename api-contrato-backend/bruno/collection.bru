@@ -1,0 +1,8 @@
+auth {
+  mode: none
+}
+
+script:post-response {
+  console.log('STATUS: ' + res.getStatus());
+  console.log('BODY: ' + JSON.stringify(res.getBody()));
+}

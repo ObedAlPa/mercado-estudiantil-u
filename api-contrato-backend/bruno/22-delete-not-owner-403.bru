@@ -1,0 +1,13 @@
+meta {
+  name: 22 Eliminar publicacion ajena - 403
+  type: http
+  seq: 22
+}
+
+delete {
+  url: {{baseUrl}}/products/p4
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}

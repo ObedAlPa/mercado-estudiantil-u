@@ -1,0 +1,20 @@
+meta {
+  name: 31 Ocultar producto como admin - 200
+  type: http
+  seq: 31
+}
+
+patch {
+  url: {{baseUrl}}/admin/products/p2/moderation
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "status": "hidden"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "mercado-estudiantil-api-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local demo API for the student marketplace contract (Week 7)",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node -e \"require('./src/app').createApp()\""
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "@usebruno/cli": "4.4.0"
+  }
+}

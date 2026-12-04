@@ -1,0 +1,13 @@
+meta {
+  name: 28 Listar reportes como estudiante - 403
+  type: http
+  seq: 28
+}
+
+get {
+  url: {{baseUrl}}/admin/reports
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}

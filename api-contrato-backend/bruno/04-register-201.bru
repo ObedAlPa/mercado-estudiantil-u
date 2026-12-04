@@ -1,0 +1,19 @@
+meta {
+  name: 04 Registro institucional - 201
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+}
+
+body:json {
+  {
+    "email": "nuevo@universidad.edu",
+    "password": "demo1234",
+    "displayName": "Nuevo Estudiante",
+    "whatsapp": "+52 555 100 1004"
+  }
+}

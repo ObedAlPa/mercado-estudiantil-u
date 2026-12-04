@@ -1,0 +1,116 @@
+npm notice run mercado-estudiantil-api-demo@1.0.0 npx
+npm notice run 'bru' run . --env Local
+01-categories-200 (200 OK) - 12 ms
+STATUS: 200
+BODY: {"items":[{"id":"comida","name":"Comida","description":"Platos, bebidas y repostería"},{"id":"utiles","name":"Útiles","description":"Cuadernos, libros y materiales"},{"id":"ropa","name":"Ropa","description":"Prendas y accesorios"},{"id":"tutorias","name":"Tutorías","description":"Ayuda académica entre estudiantes"}],"total":4}
+02-login-200 (200 OK) - 264 ms
+STATUS: 200
+BODY: {"user":{"id":"u1","email":"ana@universidad.edu","displayName":"Ana Pérez","whatsapp":"+52 555 100 1001","role":"seller"},"token":"token.simple.u1.demo"}
+03-login-401 (401 Unauthorized) - 3 ms
+STATUS: 401
+BODY: {"error":"INVALID_CREDENTIALS","message":"Correo o contraseña incorrectos."}
+04-register-201 (201 Created) - 4 ms
+STATUS: 201
+BODY: {"user":{"id":"u4","email":"nuevo@universidad.edu","displayName":"Nuevo Estudiante","whatsapp":"+52 555 100 1004","role":"seller"},"token":"token.simple.u4.demo"}
+05-register-email-invalid-400 (400 Bad Request) - 3 ms
+STATUS: 400
+BODY: {"error":"VALIDATION_ERROR","message":"La solicitud contiene datos inválidos.","details":["email debe ser un correo institucional válido (*.edu o *.edu.xx)."]}
+06-register-duplicate-409 (409 Conflict) - 2 ms
+STATUS: 409
+BODY: {"error":"EMAIL_ALREADY_EXISTS","message":"Ya existe una cuenta con ese correo institucional."}
+07-catalog-recent-200 (200 OK) - 12 ms
+STATUS: 200
+BODY: {"items":[{"id":"p1","title":"Pizza casera por porción","description":"Pizza recién horneada, entrega en el campus.","price":45,"categoryId":"comida","categoryName":"Comida","photos":["https://example.invalid/photos/pizza-1.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-20T10:00:00.000Z"},{"id":"p2","title":"Cuaderno universitario","description":"Cuaderno de 100 hojas, sin usar.","price":30,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"available","sellerId":"u2","sellerDisplayName":"Lucas Ruiz","sellerWhatsapp":"+52 555 100 1002","createdAt":"2026-11-19T12:30:00.000Z"},{"id":"p3","title":"Cazadora de invierno talla M","description":"Chaqueta en buen estado, color azul.","price":250,"categoryId":"ropa","categoryName":"Ropa","photos":["https://example.invalid/photos/jacket-1.jpg","https://example.invalid/photos/jacket-2.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-18T09:15:00.000Z"},{"id":"p4","title":"Tutoría de cálculo diferencial","description":"Sesión de una hora, presencial o por videollamada.","price":120,"categoryId":"tutorias","categoryName":"Tutorías","photos":[],"status":"available","sellerId":"u2","sellerDisplayName":"Lucas Ruiz","sellerWhatsapp":"+52 555 100 1002","createdAt":"2026-11-17T16:45:00.000Z"},{"id":"p6","title":"Lápices para dibujo","description":"Set de 12 lápices, agotado temporalmente.","price":60,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"sold_out","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-15T14:20:00.000Z"}],"total":5}
+08-catalog-filter-price-200 (200 OK) - 3 ms
+STATUS: 200
+BODY: {"items":[{"id":"p2","title":"Cuaderno universitario","description":"Cuaderno de 100 hojas, sin usar.","price":30,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"available","sellerId":"u2","sellerDisplayName":"Lucas Ruiz","sellerWhatsapp":"+52 555 100 1002","createdAt":"2026-11-19T12:30:00.000Z"},{"id":"p6","title":"Lápices para dibujo","description":"Set de 12 lápices, agotado temporalmente.","price":60,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"sold_out","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-15T14:20:00.000Z"}],"total":2}
+09-catalog-empty-200 (200 OK) - 3 ms
+STATUS: 200
+BODY: {"items":[],"total":0}
+10-catalog-sort-invalid-400 (400 Bad Request) - 3 ms
+STATUS: 400
+BODY: {"error":"VALIDATION_ERROR","message":"La solicitud contiene datos inválidos.","details":["sort debe ser \"recent\" o \"price\"."]}
+11-product-detail-200 (200 OK) - 3 ms
+STATUS: 200
+BODY: {"id":"p1","title":"Pizza casera por porción","description":"Pizza recién horneada, entrega en el campus.","price":45,"categoryId":"comida","categoryName":"Comida","photos":["https://example.invalid/photos/pizza-1.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-20T10:00:00.000Z"}
+12-product-hidden-404 (404 Not Found) - 3 ms
+STATUS: 404
+BODY: {"error":"NOT_FOUND","message":"El producto no existe o no está disponible."}
+13-create-product-201 (201 Created) - 4 ms
+STATUS: 201
+BODY: {"id":"p7","title":"Apuntes de biologia","description":"Apuntes mecanografiados de la unidad 1.","price":25,"categoryId":"utiles","categoryName":"Útiles","photos":["https://example.invalid/photos/apuntes-1.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-25T06:39:10.635Z"}
+14-create-product-no-token-401 (401 Unauthorized) - 3 ms
+STATUS: 401
+BODY: {"error":"UNAUTHORIZED","message":"Se requiere un token bearer válido."}
+15-create-product-photos-400 (400 Bad Request) - 2 ms
+STATUS: 400
+BODY: {"error":"VALIDATION_ERROR","message":"La solicitud contiene datos inválidos.","details":["photos debe ser un arreglo de hasta 3 elementos."]}
+16-update-product-200 (200 OK) - 3 ms
+STATUS: 200
+BODY: {"id":"p1","title":"Pizza casera por porcion (actualizada)","description":"Pizza recien horneada, entrega en el campus.","price":50,"categoryId":"comida","categoryName":"Comida","photos":["https://example.invalid/photos/pizza-1.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-20T10:00:00.000Z"}
+17-update-not-owner-403 (403 Forbidden) - 2 ms
+STATUS: 403
+BODY: {"error":"FORBIDDEN","message":"Solo el vendedor dueño de la publicación puede editarla."}
+18-update-product-missing-404 (404 Not Found) - 2 ms
+STATUS: 404
+BODY: {"error":"NOT_FOUND","message":"El producto no existe o no está disponible."}
+19-status-sold-out-200 (200 OK) - 2 ms
+STATUS: 200
+BODY: {"id":"p2","title":"Cuaderno universitario","description":"Cuaderno de 100 hojas, sin usar.","price":30,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"sold_out","sellerId":"u2","sellerDisplayName":"Lucas Ruiz","sellerWhatsapp":"+52 555 100 1002","createdAt":"2026-11-19T12:30:00.000Z"}
+20-status-not-owner-403 (403 Forbidden) - 2 ms
+STATUS: 403
+BODY: {"error":"FORBIDDEN","message":"Solo el vendedor dueño de la publicación puede cambiar su estado."}
+21-delete-product-204 (204 No Content) - 2 ms
+STATUS: 204
+BODY: ""
+22-delete-not-owner-403 (403 Forbidden) - 2 ms
+STATUS: 403
+BODY: {"error":"FORBIDDEN","message":"Solo el vendedor dueño de la publicación puede eliminarla."}
+23-me-products-200 (200 OK) - 2 ms
+STATUS: 200
+BODY: {"items":[{"id":"p7","title":"Apuntes de biologia","description":"Apuntes mecanografiados de la unidad 1.","price":25,"categoryId":"utiles","categoryName":"Útiles","photos":["https://example.invalid/photos/apuntes-1.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-25T06:39:10.635Z"},{"id":"p1","title":"Pizza casera por porcion (actualizada)","description":"Pizza recien horneada, entrega en el campus.","price":50,"categoryId":"comida","categoryName":"Comida","photos":["https://example.invalid/photos/pizza-1.jpg"],"status":"available","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-20T10:00:00.000Z"},{"id":"p3","title":"Cazadora de invierno talla M","description":"Chaqueta en buen estado, color azul.","price":250,"categoryId":"ropa","categoryName":"Ropa","photos":["https://example.invalid/photos/jacket-1.jpg","https://example.invalid/photos/jacket-2.jpg"],"status":"deleted","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-18T09:15:00.000Z"},{"id":"p6","title":"Lápices para dibujo","description":"Set de 12 lápices, agotado temporalmente.","price":60,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"sold_out","sellerId":"u1","sellerDisplayName":"Ana Pérez","sellerWhatsapp":"+52 555 100 1001","createdAt":"2026-11-15T14:20:00.000Z"}],"total":4}
+24-me-products-no-token-401 (401 Unauthorized) - 2 ms
+STATUS: 401
+BODY: {"error":"UNAUTHORIZED","message":"Se requiere un token bearer válido."}
+25-create-report-201 (201 Created) - 4 ms
+STATUS: 201
+BODY: {"id":"r2","productId":"p4","reporterId":"u2","reason":"spam","details":"Parece una promocion repetida.","status":"pending","createdAt":"2026-11-25T06:39:12.135Z"}
+26-create-report-invalid-400 (400 Bad Request) - 2 ms
+STATUS: 400
+BODY: {"error":"VALIDATION_ERROR","message":"La solicitud contiene datos inválidos.","details":["productId no corresponde a una publicación existente.","reason debe ser \"spam\", \"inappropriate\" u \"other\"."]}
+27-admin-reports-200 (200 OK) - 2 ms
+STATUS: 200
+BODY: {"items":[{"id":"r1","productId":"p3","reporterId":"u2","reason":"other","details":"La foto no corresponde al producto.","status":"pending","createdAt":"2026-11-21T08:00:00.000Z"},{"id":"r2","productId":"p4","reporterId":"u2","reason":"spam","details":"Parece una promocion repetida.","status":"pending","createdAt":"2026-11-25T06:39:12.135Z"}],"total":2}
+28-admin-reports-forbidden-403 (403 Forbidden) - 2 ms
+STATUS: 403
+BODY: {"error":"FORBIDDEN","message":"Esta operación requiere el rol administrador/docente."}
+29-admin-resolve-report-200 (200 OK) - 2 ms
+STATUS: 200
+BODY: {"id":"r1","productId":"p3","reporterId":"u2","reason":"other","details":"La foto no corresponde al producto.","status":"resolved","createdAt":"2026-11-21T08:00:00.000Z"}
+30-admin-report-missing-404 (404 Not Found) - 2 ms
+STATUS: 404
+BODY: {"error":"NOT_FOUND","message":"El reporte no existe o no está disponible."}
+31-admin-hide-product-200 (200 OK) - 3 ms
+STATUS: 200
+BODY: {"id":"p2","title":"Cuaderno universitario","description":"Cuaderno de 100 hojas, sin usar.","price":30,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"hidden","sellerId":"u2","sellerDisplayName":"Lucas Ruiz","sellerWhatsapp":"+52 555 100 1002","createdAt":"2026-11-19T12:30:00.000Z"}
+32-admin-restore-product-200 (200 OK) - 2 ms
+STATUS: 200
+BODY: {"id":"p2","title":"Cuaderno universitario","description":"Cuaderno de 100 hojas, sin usar.","price":30,"categoryId":"utiles","categoryName":"Útiles","photos":[],"status":"available","sellerId":"u2","sellerDisplayName":"Lucas Ruiz","sellerWhatsapp":"+52 555 100 1002","createdAt":"2026-11-19T12:30:00.000Z"}
+33-admin-moderation-forbidden-403 (403 Forbidden) - 2 ms
+STATUS: 403
+BODY: {"error":"FORBIDDEN","message":"Esta operación requiere el rol administrador/docente."}
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 33 (33 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │      4722      │
+└───────────────┴────────────────┘

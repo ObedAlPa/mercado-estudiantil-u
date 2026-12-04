@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Mercado Estudiantil API - Semana 7",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

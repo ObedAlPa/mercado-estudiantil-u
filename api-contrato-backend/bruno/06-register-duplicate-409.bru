@@ -1,0 +1,19 @@
+meta {
+  name: 06 Registro duplicado - 409
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+}
+
+body:json {
+  {
+    "email": "ana@universidad.edu",
+    "password": "demo1234",
+    "displayName": "Ana Duplicada",
+    "whatsapp": "+52 555 100 1006"
+  }
+}

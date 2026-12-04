@@ -1,0 +1,17 @@
+meta {
+  name: 02 Login - 200
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+}
+
+body:json {
+  {
+    "email": "ana@universidad.edu",
+    "password": "demo1234"
+  }
+}

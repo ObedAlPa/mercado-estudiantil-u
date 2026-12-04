@@ -1,0 +1,24 @@
+meta {
+  name: 15 Publicar con mas de 3 fotos - 400
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/products
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}
+
+body:json {
+  {
+    "title": "Demasiadas fotos",
+    "description": "Cuatro fotos superan el limite del contrato.",
+    "price": 10,
+    "categoryId": "ropa",
+    "photos": ["a.jpg", "b.jpg", "c.jpg", "d.jpg"]
+  }
+}

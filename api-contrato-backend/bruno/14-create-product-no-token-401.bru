@@ -1,0 +1,20 @@
+meta {
+  name: 14 Publicar sin token - 401
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/products
+  body: json
+}
+
+body:json {
+  {
+    "title": "Publicacion sin token",
+    "description": "Debe ser rechazada por falta de autenticacion.",
+    "price": 10,
+    "categoryId": "comida",
+    "photos": []
+  }
+}

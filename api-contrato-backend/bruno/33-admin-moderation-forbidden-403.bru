@@ -1,0 +1,20 @@
+meta {
+  name: 33 Moderar como estudiante - 403
+  type: http
+  seq: 33
+}
+
+patch {
+  url: {{baseUrl}}/admin/products/p1/moderation
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{studentToken}}
+}
+
+body:json {
+  {
+    "status": "hidden"
+  }
+}

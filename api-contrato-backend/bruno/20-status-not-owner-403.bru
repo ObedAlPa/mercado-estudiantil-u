@@ -1,0 +1,20 @@
+meta {
+  name: 20 Cambiar estado ajeno - 403
+  type: http
+  seq: 20
+}
+
+patch {
+  url: {{baseUrl}}/products/p1/status
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{otherStudentToken}}
+}
+
+body:json {
+  {
+    "status": "sold_out"
+  }
+}

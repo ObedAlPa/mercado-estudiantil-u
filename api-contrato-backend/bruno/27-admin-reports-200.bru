@@ -1,0 +1,13 @@
+meta {
+  name: 27 Listar reportes como admin - 200
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{baseUrl}}/admin/reports
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}

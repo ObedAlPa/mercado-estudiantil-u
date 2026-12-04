@@ -1,0 +1,20 @@
+meta {
+  name: 19 Marcar como agotado - 200
+  type: http
+  seq: 19
+}
+
+patch {
+  url: {{baseUrl}}/products/p2/status
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{otherStudentToken}}
+}
+
+body:json {
+  {
+    "status": "sold_out"
+  }
+}

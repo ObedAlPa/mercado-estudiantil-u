@@ -1,0 +1,19 @@
+meta {
+  name: 05 Registro correo publico - 400
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+}
+
+body:json {
+  {
+    "email": "estudiante@gmail.com",
+    "password": "demo1234",
+    "displayName": "Correo publico",
+    "whatsapp": "+52 555 100 1005"
+  }
+}

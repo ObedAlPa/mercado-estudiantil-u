@@ -1,0 +1,20 @@
+meta {
+  name: 32 Restaurar producto como admin - 200
+  type: http
+  seq: 32
+}
+
+patch {
+  url: {{baseUrl}}/admin/products/p2/moderation
+  body: json
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "status": "available"
+  }
+}
